@@ -1,5 +1,10 @@
 package tn.esprit.autolocapi.service.impl;
 
+import tn.esprit.autolocapi.domain.Contrat;
+import tn.esprit.autolocapi.repository.IContratRepository;
+import tn.esprit.autolocapi.web.dto.ReservationResponseDTO;
+import tn.esprit.autolocapi.web.dto.ReservationWithContratRequestDTO;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +26,7 @@ import tn.esprit.autolocapi.web.dto.ReservationResponse;
 @Transactional
 public class ReservationServiceImpl implements IReservationService {
 
+    private final IContratRepository contratRepository;
     private final IReservationRepository reservationRepository;
     private final IVehiculeRepository vehiculeRepository;
     private final IClientRepository clientRepository;
@@ -71,5 +77,32 @@ public class ReservationServiceImpl implements IReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
         reservation.setVehicule(vehicule);
         reservation.setClient(client);
+    }
+
+    @Override
+    public ReservationResponseDTO affecterReservationAClient(Long idReservation, String nom, String prenom) {
+        Reservation reservation = getOrThrow(idReservation);
+        Client client = clientRepository.findFirstByNomAndPrenom(nom, prenom)
+                .orElseThrow(() -> new ResourceNotFoundException("Client introuvable : " + nom + " " + prenom));
+        reservation.setClient(client);
+        return reservationMapper.toDTO(reservationRepository.save(reservation));
+    }
+
+    @Override
+    public ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO) {
+        ReservationRequest request = new ReservationRequest(requestDTO.dateDebut(), requestDTO.dateFin(),
+                requestDTO.statut(), requestDTO.vehiculeId(), requestDTO.clientId());
+        Reservation reservation = reservationMapper.toEntity(request);
+        remplirRelations(reservation, request);
+        reservation = reservationRepository.save(reservation);
+
+        Contrat contrat = new Contrat();
+        contrat.setDateSignature(requestDTO.dateSignature());
+        contrat.setMontantTotal(requestDTO.montantTotal());
+        contrat.setValide(requestDTO.valide());
+        contrat.setReservation(reservation);
+        reservation.setContrat(contratRepository.save(contrat));
+
+        return reservationMapper.toDTO(reservation);
     }
 }

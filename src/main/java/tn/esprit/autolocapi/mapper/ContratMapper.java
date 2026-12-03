@@ -1,5 +1,7 @@
 package tn.esprit.autolocapi.mapper;
 
+import tn.esprit.autolocapi.web.dto.ContratDTO;
+
 import org.springframework.stereotype.Component;
 import tn.esprit.autolocapi.domain.Contrat;
 import tn.esprit.autolocapi.web.dto.ContratRequest;
@@ -27,6 +29,12 @@ public class ContratMapper {
                 contrat.getDateSignature(),
                 contrat.getMontantTotal(),
                 contrat.isValide(),
+                contrat.getReservation().getIdReservation());
+    }
+
+    public ContratDTO toDTO(Contrat contrat) {
+        return new ContratDTO(
+                contrat.getIdContrat(), contrat.getDateSignature(), contrat.getMontantTotal(), contrat.isValide(),
                 contrat.getReservation().getIdReservation());
     }
 }

@@ -1,5 +1,7 @@
 package tn.esprit.autolocapi.mapper;
 
+import tn.esprit.autolocapi.web.dto.VehiculeDTO;
+
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -41,5 +43,12 @@ public class VehiculeMapper {
                 vehicule.getStatut(),
                 vehicule.getAgence().getIdAgence(),
                 equipementIds);
+    }
+
+    public VehiculeDTO toDTO(Vehicule vehicule) {
+        return new VehiculeDTO(
+                vehicule.getIdVehicule(), vehicule.getImmatriculation(), vehicule.getMarque(), vehicule.getModele(),
+                vehicule.getCategorie(), vehicule.getTarifJournalier(), vehicule.getStatut(), vehicule.getAgence().getIdAgence(),
+                vehicule.getEquipements().stream().map(Equipement::getIdEquipement).collect(Collectors.toSet()));
     }
 }

@@ -1,5 +1,7 @@
 package tn.esprit.autolocapi.mapper;
 
+import tn.esprit.autolocapi.web.dto.ReservationResponseDTO;
+
 import org.springframework.stereotype.Component;
 import tn.esprit.autolocapi.domain.Reservation;
 import tn.esprit.autolocapi.web.dto.ReservationRequest;
@@ -29,5 +31,11 @@ public class ReservationMapper {
                 reservation.getStatut(),
                 reservation.getVehicule().getIdVehicule(),
                 reservation.getClient().getIdClient());
+    }
+
+    public ReservationResponseDTO toDTO(Reservation reservation) {
+        return new ReservationResponseDTO(
+                reservation.getIdReservation(), reservation.getDateDebut(), reservation.getDateFin(), reservation.getStatut(),
+                reservation.getVehicule().getIdVehicule(), reservation.getClient().getIdClient());
     }
 }

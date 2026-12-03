@@ -1,5 +1,10 @@
 package tn.esprit.autolocapi.web.controller;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autolocapi.web.dto.ContratDTO;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -58,4 +63,13 @@ public class ContratController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) { contratService.delete(id); }
+
+    @Operation(summary = "Affecter un contrat à une réservation")
+    @PutMapping("/reservation")
+    public ContratDTO affecterContratAReservation(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateSignature,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
+    }
 }

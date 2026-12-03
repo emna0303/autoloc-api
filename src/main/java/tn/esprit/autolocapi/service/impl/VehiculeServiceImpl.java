@@ -1,5 +1,9 @@
 package tn.esprit.autolocapi.service.impl;
 
+import tn.esprit.autolocapi.domain.Maintenance;
+import tn.esprit.autolocapi.repository.IMaintenanceRepository;
+import tn.esprit.autolocapi.web.dto.VehiculeDTO;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -23,6 +27,7 @@ import tn.esprit.autolocapi.web.dto.VehiculeResponse;
 @Transactional
 public class VehiculeServiceImpl implements IVehiculeService {
 
+    private final IMaintenanceRepository maintenanceRepository;
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
@@ -79,5 +84,25 @@ public class VehiculeServiceImpl implements IVehiculeService {
             }
         }
         vehicule.setEquipements(equipements);
+    }
+
+    @Override
+    public VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = getOrThrow(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+        vehicule.getEquipements().add(equipement); // Vehicule est le côté propriétaire du ManyToMany
+        return vehiculeMapper.toDTO(vehiculeRepository.save(vehicule));
+    }
+
+    @Override
+    public VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation) {
+        Maintenance maintenance = maintenanceRepository.findFirstByDescription(description)
+                .orElseThrow(() -> new ResourceNotFoundException("Maintenance introuvable : " + description));
+        Vehicule vehicule = vehiculeRepository.findByImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule introuvable : " + immatriculation));
+        maintenance.setVehicule(vehicule); // Maintenance porte la clé étrangère
+        maintenanceRepository.save(maintenance);
+        return vehiculeMapper.toDTO(vehicule);
     }
 }

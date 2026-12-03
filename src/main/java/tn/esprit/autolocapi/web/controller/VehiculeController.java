@@ -1,5 +1,8 @@
 package tn.esprit.autolocapi.web.controller;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autolocapi.web.dto.VehiculeDTO;
+
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -66,5 +69,18 @@ public class VehiculeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) {
         vehiculeService.delete(id);
+    }
+
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @PutMapping("/{idVehicule}/equipements/{idEquipement}")
+    public VehiculeDTO affecterVehiculeAEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
+        return vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Affecter une maintenance à un véhicule")
+    @PutMapping("/maintenance")
+    public VehiculeDTO affecterMaintenanceAvehicule(@RequestParam String description,
+                                                    @RequestParam String immatriculation) {
+        return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
     }
 }

@@ -1,5 +1,8 @@
 package tn.esprit.autolocapi.service.impl;
 
+import tn.esprit.autolocapi.web.dto.ContratDTO;
+import java.time.LocalDate;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -63,5 +66,21 @@ public class ContratServiceImpl implements IContratService {
     private Reservation findReservation(Long reservationId) {
         return reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
+    }
+
+    @Override
+    public ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+        Contrat contrat = contratRepository.findFirstByDateSignature(dateSignature)
+                .orElseThrow(() -> new ResourceNotFoundException("Aucun contrat signé le " + dateSignature));
+        Reservation reservation = reservationRepository.findFirstByDateDebutAndDateFin(dateDebut, dateFin)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Aucune réservation du " + dateDebut + " au " + dateFin));
+        Contrat existant = reservation.getContrat();
+        if (existant != null && !existant.getIdContrat().equals(contrat.getIdContrat())) {
+            throw new IllegalArgumentException("Cette réservation a déjà un contrat");
+        }
+        contrat.setReservation(reservation);
+        reservation.setContrat(contrat);
+        return contratMapper.toDTO(contratRepository.save(contrat));
     }
 }

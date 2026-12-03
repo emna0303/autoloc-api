@@ -1,5 +1,9 @@
 package tn.esprit.autolocapi.web.controller;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autolocapi.web.dto.ReservationResponseDTO;
+import tn.esprit.autolocapi.web.dto.ReservationWithContratRequestDTO;
+
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -58,4 +62,20 @@ public class ReservationController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) { reservationService.delete(id); }
+
+    @Operation(summary = "Affecter une réservation à un client")
+    @PutMapping("/{idReservation}/client")
+    public ReservationResponseDTO affecterReservationAClient(@PathVariable Long idReservation,
+                                                             @RequestParam String nom,
+                                                             @RequestParam String prenom) {
+        return reservationService.affecterReservationAClient(idReservation, nom, prenom);
+    }
+
+    @Operation(summary = "Créer une réservation et son contrat")
+    @PostMapping("/avec-contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationResponseDTO creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+        return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
 }
