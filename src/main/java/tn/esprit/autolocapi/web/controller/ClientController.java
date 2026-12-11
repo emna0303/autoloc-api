@@ -1,4 +1,5 @@
 package tn.esprit.autolocapi.web.controller;
+import tn.esprit.autolocapi.web.dto.ClientTopReservationsDTO;
 
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
@@ -58,4 +59,10 @@ public class ClientController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) { clientService.delete(id); }
+
+    @Operation(summary = "Top 5 des clients par nombre de reservations")
+    @GetMapping("/top-reservations")
+    public List<ClientTopReservationsDTO> findTop5ClientsParReservations() {
+        return clientService.findTop5ClientsParReservations();
+    }
 }

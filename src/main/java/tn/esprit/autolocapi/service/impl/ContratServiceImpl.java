@@ -1,4 +1,5 @@
 package tn.esprit.autolocapi.service.impl;
+import java.time.LocalDateTime;
 
 import tn.esprit.autolocapi.web.dto.ContratDTO;
 import java.time.LocalDate;
@@ -82,5 +83,21 @@ public class ContratServiceImpl implements IContratService {
         contrat.setReservation(reservation);
         reservation.setContrat(contrat);
         return contratMapper.toDTO(contratRepository.save(contrat));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponse> findByClient(String nom, String prenom) {
+        return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom)
+                .stream().map(contratMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponse> findContratsEcheance(int heures) {
+        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDate limite = maintenant.plusHours(heures).toLocalDate();
+        return contratRepository.findContratsEcheance(maintenant.toLocalDate(), limite)
+                .stream().map(contratMapper::toResponse).toList();
     }
 }

@@ -1,4 +1,5 @@
 package tn.esprit.autolocapi.service.impl;
+import java.time.LocalDate;
 
 import tn.esprit.autolocapi.domain.Contrat;
 import tn.esprit.autolocapi.repository.IContratRepository;
@@ -104,5 +105,15 @@ public class ReservationServiceImpl implements IReservationService {
         reservation.setContrat(contratRepository.save(contrat));
 
         return reservationMapper.toDTO(reservation);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> findByClientEtVehiculeEtPeriodeFin(Long clientId, Long vehiculeId,
+                                                                        LocalDate dateFinDebut, LocalDate dateFinFin) {
+        return reservationRepository
+                .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateFinDebut, dateFinFin)
+                .stream().map(reservationMapper::toResponse).toList();
     }
 }

@@ -1,4 +1,7 @@
 package tn.esprit.autolocapi.web.controller;
+import tn.esprit.autolocapi.domain.CategorieVehicule;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
 
 import org.springframework.web.bind.annotation.RequestParam;
 import tn.esprit.autolocapi.web.dto.VehiculeDTO;
@@ -82,5 +85,15 @@ public class VehiculeController {
     public VehiculeDTO affecterMaintenanceAvehicule(@RequestParam String description,
                                                     @RequestParam String immatriculation) {
         return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
+    }
+
+    @Operation(summary = "Vehicules disponibles pour une ville, une categorie et une periode")
+    @GetMapping("/disponibles")
+    public List<VehiculeResponse> findVehiculesDisponibles(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin);
     }
 }

@@ -1,4 +1,7 @@
 package tn.esprit.autolocapi.service.impl;
+import tn.esprit.autolocapi.repository.IContratRepository;
+import tn.esprit.autolocapi.web.dto.AgenceChiffreAffairesDTO;
+import java.math.BigDecimal;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,7 @@ public class AgenceServiceImpl implements IAgenceService {
 
     private final IAgenceRepository agenceRepository;
     private final AgenceMapper agenceMapper;
+    private final IContratRepository contratRepository;
 
     @Override
     public AgenceResponse create(AgenceRequest request) {
@@ -53,5 +57,18 @@ public class AgenceServiceImpl implements IAgenceService {
     private Agence getOrThrow(Long id) {
         return agenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceResponse> findAgencesAvecContratSuperieurA(BigDecimal montant) {
+        return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant)
+                .stream().map(agenceMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceChiffreAffairesDTO> chiffreAffairesParAgence() {
+        return contratRepository.chiffreAffairesParAgence();
     }
 }

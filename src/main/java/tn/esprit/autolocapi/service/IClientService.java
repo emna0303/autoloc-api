@@ -1,4 +1,5 @@
 package tn.esprit.autolocapi.service;
+import tn.esprit.autolocapi.web.dto.ClientTopReservationsDTO;
 
 import java.util.List;
 import tn.esprit.autolocapi.web.dto.ClientRequest;
@@ -10,4 +11,6 @@ public interface IClientService {
     ClientResponse findById(Long id);
     ClientResponse update(Long id, ClientRequest request);
     void delete(Long id);
+
+    List<ClientTopReservationsDTO> findTop5ClientsParReservations();
 }

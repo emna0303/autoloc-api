@@ -1,4 +1,6 @@
 package tn.esprit.autolocapi.service.impl;
+import tn.esprit.autolocapi.domain.CategorieVehicule;
+import java.time.LocalDate;
 
 import tn.esprit.autolocapi.domain.Maintenance;
 import tn.esprit.autolocapi.repository.IMaintenanceRepository;
@@ -104,5 +106,13 @@ public class VehiculeServiceImpl implements IVehiculeService {
         maintenance.setVehicule(vehicule); // Maintenance porte la clé étrangère
         maintenanceRepository.save(maintenance);
         return vehiculeMapper.toDTO(vehicule);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> findVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                           LocalDate dateDebut, LocalDate dateFin) {
+        return vehiculeRepository.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
+                .stream().map(vehiculeMapper::toResponse).toList();
     }
 }

@@ -1,4 +1,6 @@
 package tn.esprit.autolocapi.service;
+import tn.esprit.autolocapi.domain.CategorieVehicule;
+import java.time.LocalDate;
 
 import tn.esprit.autolocapi.web.dto.VehiculeDTO;
 
@@ -15,4 +17,7 @@ public interface IVehiculeService {
 
     VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement);
     VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation);
+
+    List<VehiculeResponse> findVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                    LocalDate dateDebut, LocalDate dateFin);
 }

@@ -1,4 +1,6 @@
 package tn.esprit.autolocapi.service.impl;
+import tn.esprit.autolocapi.web.dto.ClientTopReservationsDTO;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -53,5 +55,11 @@ public class ClientServiceImpl implements IClientService {
     private Client getOrThrow(Long id) {
         return clientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientTopReservationsDTO> findTop5ClientsParReservations() {
+        return clientRepository.findTopClientsParReservations(PageRequest.of(0, 5));
     }
 }

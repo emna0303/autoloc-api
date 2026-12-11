@@ -1,4 +1,6 @@
 package tn.esprit.autolocapi.web.controller;
+import tn.esprit.autolocapi.web.dto.AgenceChiffreAffairesDTO;
+import java.math.BigDecimal;
 
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,4 +62,17 @@ public class AgenceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) {
         agenceService.delete(id);
-    }}
+    }
+
+    @Operation(summary = "Agences ayant un contrat dont le montant total depasse un montant donne")
+    @GetMapping("/contrats-superieurs-a")
+    public List<AgenceResponse> findAgencesAvecContratSuperieurA(@RequestParam BigDecimal montant) {
+        return agenceService.findAgencesAvecContratSuperieurA(montant);
+    }
+
+    @Operation(summary = "Chiffre d'affaires par agence")
+    @GetMapping("/chiffre-affaires")
+    public List<AgenceChiffreAffairesDTO> chiffreAffairesParAgence() {
+        return agenceService.chiffreAffairesParAgence();
+    }
+}

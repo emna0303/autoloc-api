@@ -1,4 +1,6 @@
 package tn.esprit.autolocapi.web.controller;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
 
 import org.springframework.web.bind.annotation.RequestParam;
 import tn.esprit.autolocapi.web.dto.ReservationResponseDTO;
@@ -77,5 +79,15 @@ public class ReservationController {
     public ReservationResponseDTO creerReservationEtContratAssocie(
             @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
+
+    @Operation(summary = "Reservations d'un client pour un vehicule, date de fin entre deux dates (tri dateFin decroissant)")
+    @GetMapping("/recherche")
+    public List<ReservationResponse> rechercher(
+            @RequestParam Long clientId,
+            @RequestParam Long vehiculeId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinFin) {
+        return reservationService.findByClientEtVehiculeEtPeriodeFin(clientId, vehiculeId, dateFinDebut, dateFinFin);
     }
 }
